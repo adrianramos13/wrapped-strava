@@ -1,7 +1,7 @@
 # Año / Movimiento
 
 Wrapped anual de entrenamientos, en una página estática y optimizada para móvil.
-
+ 
 ## Uso
 
 1. Para compartir enlaces, sirve la carpeta con `python -m http.server 8765 --directory . --bind 0.0.0.0`; abrir `index.html` directamente no permite generar un enlace web.
