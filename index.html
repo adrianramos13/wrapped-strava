@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f15b2a">
+  <meta name="description" content="Tu año de entrenamiento, contado solo con tus datos.">
+  <title>Wrapped de entrenamientos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#portada" aria-label="Volver al inicio">AÑO<span>/</span>MOVIMIENTO</a>
+    <div class="top-actions">
+      <label class="year-picker">AÑO <select id="year-select" aria-label="Año del wrapped"></select></label>
+      <button class="icon-button music-toggle" id="music-toggle" type="button" aria-pressed="false" title="Activar música"><span aria-hidden="true">♫</span><span class="music-label">Música</span></button>
+      <label class="import-button" for="import-file">Importar export</label>
+      <input id="import-file" type="file" accept=".zip,.csv,.json,application/zip,text/csv,application/json" hidden>
+    </div>
+  </header>
+
+  <nav class="chapter-nav" aria-label="Capítulos del wrapped" id="chapter-nav"></nav>
+
+  <main class="deck" id="deck" aria-live="polite">
+    <section class="chapter cover" id="portada" data-tone="cover">
+      <div class="cover-orbit orbit-one"></div><div class="cover-orbit orbit-two"></div>
+      <div class="cover-copy">
+        <p class="eyebrow">TU AÑO, EN MOVIMIENTO</p>
+        <h1 id="cover-title">Tu año<br>empieza <em>aquí.</em></h1>
+        <p class="cover-subtitle" id="cover-subtitle">Tus entrenamientos. Tus números. Tu historia.</p>
+        <button class="start-button" id="start-button" type="button">Ver mi año <span aria-hidden="true">↓</span></button>
+        <label class="first-import" for="import-file">Importa tu archivo de Strava para empezar</label>
+        <p class="privacy-note">El archivo se procesa aquí. No se sube a ningún servidor.</p>
+      </div>
+      <div class="cover-stamp" aria-hidden="true"><span>EDICIÓN</span><b id="cover-year">2026</b></div>
+    </section>
+
+    <section class="chapter time-chapter" id="tiempo" data-tone="time">
+      <div class="chapter-inner split-layout">
+        <div>
+          <p class="eyebrow">01 / TIEMPO EN MOVIMIENTO</p>
+          <h2>El año tuvo<br><em>su ritmo.</em></h2>
+        </div>
+        <div class="metric-hero">
+          <span class="metric-value" id="total-hours">—</span>
+          <span class="metric-label">horas entrenando</span>
+          <p class="metric-detail" id="total-hours-detail">Tiempo en movimiento según tu export</p>
+        </div>
+      </div>
+      <div class="chapter-bottom"><span id="time-session-count">— sesiones</span><span>DALE AL PLAY</span></div>
+    </section>
+
+    <section class="chapter sports-chapter" id="deportes" data-tone="sports">
+      <div class="chapter-inner">
+        <p class="eyebrow">02 / CADA DEPORTE, SU DISTANCIA</p>
+        <h2>Un año. <em>Muchas formas.</em></h2>
+        <p class="chapter-lede">Kilómetros por deporte, comparados con el año anterior cuando el archivo lo permite.</p>
+        <div class="sport-list" id="sport-list"></div>
+      </div>
+      <div class="chapter-bottom"><span id="total-km">—</span><span>KILÓMETROS REGISTRADOS</span></div>
+    </section>
+
+    <section class="chapter places-chapter" id="lugares" data-tone="places">
+      <div class="chapter-inner">
+        <p class="eyebrow">03 / EL MAPA DE TUS SALIDAS</p>
+        <h2>El mundo se hizo<br><em>un poco más tuyo.</em></h2>
+        <div class="places-grid">
+          <div class="map-frame"><canvas id="activity-map" aria-label="Mapa de puntos de inicio de tus entrenamientos"></canvas><p class="map-caption" id="map-caption">Puntos de inicio presentes en el archivo</p></div>
+          <div class="country-panel"><span class="country-count" id="country-count">—</span><span class="metric-label">países</span><ol class="country-list" id="country-list"></ol></div>
+        </div>
+        <p class="data-note" id="map-note">Solo se muestran países y coordenadas presentes en tu export.</p>
+      </div>
+      <div class="chapter-bottom"><span>LATITUD / LONGITUD</span><span>DATOS LOCALES</span></div>
+    </section>
+
+    <section class="chapter body-chapter" id="cuerpo" data-tone="body">
+      <div class="chapter-inner">
+        <p class="eyebrow">04 / EL TERRENO Y EL PULSO</p>
+        <h2>Subiste. <em>Seguiste.</em></h2>
+        <div class="body-metrics">
+          <div class="body-stat elevation-stat"><span class="stat-kicker">DESNIVEL ACUMULADO</span><strong id="total-elevation">—</strong><span>metros positivos</span><div class="elevation-bars" id="elevation-bars" aria-hidden="true"></div></div>
+          <div class="body-stat heart-stat"><span class="stat-kicker">FRECUENCIA CARDÍACA</span><strong id="average-hr">—</strong><span id="average-hr-note">media por actividad con pulso</span><div class="pulse-line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="peak-hr"><span>PICO REGISTRADO</span><b id="max-hr">—</b></p></div>
+        </div>
+      </div>
+      <div class="chapter-bottom"><span id="hr-coverage">—</span><span>LO QUE REGISTRÓ TU RELOJ</span></div>
+    </section>
+
+    <section class="chapter records-chapter" id="records" data-tone="records">
+      <div class="chapter-inner">
+        <p class="eyebrow">05 / TUS MOMENTOS DESTACADOS</p>
+        <h2>Sin medallas.<br><em>Con memoria.</em></h2>
+        <div class="records-list" id="records-list"></div>
+      </div>
+      <div class="chapter-bottom"><span>RECORDS SACADOS DE TUS ACTIVIDADES</span><span id="records-year">—</span></div>
+    </section>
+
+    <section class="chapter share-chapter" id="compartir" data-tone="share">
+      <div class="chapter-inner share-layout">
+        <div class="share-copy">
+          <p class="eyebrow">06 / PARA GUARDAR O COMPARTIR</p>
+          <h2>Tu año,<br><em>en una historia.</em></h2>
+          <p>Una ficha vertical hecha con tus cifras.</p>
+          <div class="share-actions">
+            <button class="share-button" id="download-story" type="button"><span aria-hidden="true">↓</span> Descargar ficha</button>
+            <button class="share-link-button" id="share-wrapped" type="button" title="Compartir cifras del Wrapped"><span aria-hidden="true">↗</span> Compartir Wrapped</button>
+          </div>
+          <p class="share-privacy">El enlace lleva métricas agregadas y países, nunca rutas ni coordenadas exactas.</p>
+        </div>
+        <div class="story-preview" id="story-preview" aria-label="Vista previa de la ficha para historias">
+          <div class="story-orbit"></div><span class="story-eyebrow">MI AÑO EN MOVIMIENTO</span><strong id="story-year">2026</strong><span class="story-divider"></span><b id="story-hours">—</b><small>HORAS EN MOVIMIENTO</small><b id="story-distance">—</b><small>KM TOTALES</small><b id="story-sports">—</b><small>DEPORTES</small><span class="story-footer">HECHO CON MIS DATOS</span>
+        </div>
+      </div>
+      <div class="chapter-bottom"><span>HECHO CON TUS DATOS</span><span>FIN / INICIO</span></div>
+    </section>
+  </main>
+
+  <dialog class="consent-dialog" id="share-consent" aria-labelledby="consent-title">
+    <form method="dialog">
+      <p class="eyebrow">PRIVACIDAD DEL ENLACE</p>
+      <h2 id="consent-title">Compartir este año</h2>
+      <p>El enlace incluirá totales, países y récords agregados. No incluirá rutas exactas, coordenadas ni nombres de actividades.</p>
+      <div class="consent-actions">
+        <button class="consent-cancel" value="cancel">Cancelar</button>
+        <button class="consent-confirm" id="consent-confirm" value="share">Continuar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="consent-dialog link-dialog" id="share-link-dialog" aria-labelledby="share-link-title">
+    <div>
+      <p class="eyebrow">ENLACE DEL WRAPPED</p>
+      <h2 id="share-link-title">Ya podéis verlo</h2>
+      <p>Envíale este enlace. Si el móvil no muestra el botón de copiar, mantén pulsado el campo.</p>
+      <label class="share-url-label" for="share-link-value">Enlace compartido</label>
+      <input id="share-link-value" type="text" readonly autocomplete="off" spellcheck="false">
+      <div class="consent-actions">
+        <button class="consent-cancel" id="copy-share-link" type="button">Copiar enlace</button>
+        <button class="consent-confirm" id="close-share-link" type="button">Listo</button>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="analytics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

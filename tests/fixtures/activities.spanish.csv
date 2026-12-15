@@ -1,0 +1,4 @@
+Id de actividad,Fecha de la actividad,Nombre de la actividad,Tipo de actividad,Tiempo en movimiento,Distancia,Desnivel total,Frecuencia cardíaca media,Frecuencia cardíaca máxima,País de ubicación,Latitud de inicio,Longitud de inicio
+9001,"4 nov 2026, 20:15:14",Rodaje,Carrera,3600,10000,120,145,176,España,40.4,-3.7
+9002,"18 abr. 2026, 8:05:06 PM",Paseo,Caminata,1800,3000,25,110,142,España,40.5,-3.8
+8999,"12 dic 2025, 7:50:00 PM",Carrera suave,Carrera,2400,6000,40,150,180,España,40.4,-3.7

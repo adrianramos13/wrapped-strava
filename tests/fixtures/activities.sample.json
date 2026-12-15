@@ -1,0 +1,37 @@
+[
+  {
+    "id": 101,
+    "start_date_local": "2026-03-01T08:00:00",
+    "sport_type": "Run",
+    "distance": 10000,
+    "moving_time": 3600,
+    "total_elevation_gain": 120,
+    "average_heartrate": 145,
+    "max_heartrate": 176,
+    "location_country": "Spain",
+    "start_latlng": [40.4, -3.7]
+  },
+  {
+    "id": 102,
+    "start_date_local": "2026-04-01T08:00:00",
+    "sport_type": "Ride",
+    "distance": 40000,
+    "moving_time": 7200,
+    "total_elevation_gain": 500,
+    "average_heartrate": 130,
+    "max_heartrate": 165,
+    "location_country": "France",
+    "start_latlng": [45.7, 4.8]
+  },
+  {
+    "id": 103,
+    "start_date_local": "2025-03-01T08:00:00",
+    "sport_type": "Run",
+    "distance": 6000,
+    "moving_time": 2400,
+    "total_elevation_gain": 40,
+    "average_heartrate": 150,
+    "max_heartrate": 180,
+    "location_country": "Spain"
+  }
+]
