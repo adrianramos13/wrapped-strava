@@ -50,9 +50,28 @@
       <div class="chapter-bottom"><span id="time-session-count">— sesiones</span><span>DALE AL PLAY</span></div>
     </section>
 
+    <section class="chapter rhythm-chapter" id="ritmo" data-tone="rhythm">
+      <div class="chapter-inner">
+        <p class="eyebrow">02 / TU SEMANA TIPO</p>
+        <h2>Tu reloj<br><em>tiene costumbres.</em></h2>
+        <div class="rhythm-grid">
+          <div class="metric-hero">
+            <span class="metric-value" id="streak-days">—</span>
+            <span class="metric-label">días seguidos, tu mejor racha</span>
+            <p class="metric-detail" id="active-days">Importa tu export para ver tu ritmo.</p>
+          </div>
+          <div class="rhythm-panel">
+            <div class="weekday-bars" id="weekday-bars" role="img" aria-label="Actividades por día de la semana"></div>
+            <ul class="rhythm-facts" id="rhythm-facts"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="chapter-bottom"><span id="rhythm-bottom">—</span><span>EN HORA LOCAL</span></div>
+    </section>
+
     <section class="chapter sports-chapter" id="deportes" data-tone="sports">
       <div class="chapter-inner">
-        <p class="eyebrow">02 / CADA DEPORTE, SU DISTANCIA</p>
+        <p class="eyebrow">03 / CADA DEPORTE, SU DISTANCIA</p>
         <h2>Un año. <em>Muchas formas.</em></h2>
         <p class="chapter-lede">Kilómetros por deporte, comparados con el año anterior cuando el archivo lo permite.</p>
         <div class="sport-list" id="sport-list"></div>
@@ -62,7 +81,7 @@
 
     <section class="chapter places-chapter" id="lugares" data-tone="places">
       <div class="chapter-inner">
-        <p class="eyebrow">03 / EL MAPA DE TUS SALIDAS</p>
+        <p class="eyebrow">04 / EL MAPA DE TUS SALIDAS</p>
         <h2>El mundo se hizo<br><em>un poco más tuyo.</em></h2>
         <div class="places-grid">
           <div class="map-frame"><canvas id="activity-map" aria-label="Mapa de puntos de inicio de tus entrenamientos"></canvas><p class="map-caption" id="map-caption">Puntos de inicio presentes en el archivo</p></div>
@@ -75,11 +94,17 @@
 
     <section class="chapter body-chapter" id="cuerpo" data-tone="body">
       <div class="chapter-inner">
-        <p class="eyebrow">04 / EL TERRENO Y EL PULSO</p>
+        <p class="eyebrow">05 / EL TERRENO Y EL PULSO</p>
         <h2>Subiste. <em>Seguiste.</em></h2>
         <div class="body-metrics">
           <div class="body-stat elevation-stat"><span class="stat-kicker">DESNIVEL ACUMULADO</span><strong id="total-elevation">—</strong><span>metros positivos</span><div class="elevation-bars" id="elevation-bars" aria-hidden="true"></div></div>
           <div class="body-stat heart-stat"><span class="stat-kicker">FRECUENCIA CARDÍACA</span><strong id="average-hr">—</strong><span id="average-hr-note">media por actividad con pulso</span><div class="pulse-line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="peak-hr"><span>PICO REGISTRADO</span><b id="max-hr">—</b></p></div>
+        </div>
+        <div class="body-extras">
+          <div><span class="stat-kicker">CALORÍAS</span><b id="total-calories">—</b><small id="calories-note">—</small></div>
+          <div><span class="stat-kicker">PASOS</span><b id="total-steps">—</b><small id="steps-note">—</small></div>
+          <div><span class="stat-kicker">ESFUERZO MÁS DURO</span><b id="hardest-effort">—</b><small id="hardest-effort-note">—</small></div>
+          <div><span class="stat-kicker">SEMANA MÁS CARGADA</span><b id="busiest-week">—</b><small id="busiest-week-note">—</small></div>
         </div>
       </div>
       <div class="chapter-bottom"><span id="hr-coverage">—</span><span>LO QUE REGISTRÓ TU RELOJ</span></div>
@@ -87,7 +112,7 @@
 
     <section class="chapter records-chapter" id="records" data-tone="records">
       <div class="chapter-inner">
-        <p class="eyebrow">05 / TUS MOMENTOS DESTACADOS</p>
+        <p class="eyebrow">06 / TUS MOMENTOS DESTACADOS</p>
         <h2>Sin medallas.<br><em>Con memoria.</em></h2>
         <div class="records-list" id="records-list"></div>
       </div>
@@ -97,7 +122,7 @@
     <section class="chapter share-chapter" id="compartir" data-tone="share">
       <div class="chapter-inner share-layout">
         <div class="share-copy">
-          <p class="eyebrow">06 / PARA GUARDAR O COMPARTIR</p>
+          <p class="eyebrow">07 / PARA GUARDAR O COMPARTIR</p>
           <h2>Tu año,<br><em>en una historia.</em></h2>
           <p>Una ficha vertical hecha con tus cifras.</p>
           <div class="share-actions">
@@ -118,7 +143,7 @@
     <form method="dialog">
       <p class="eyebrow">PRIVACIDAD DEL ENLACE</p>
       <h2 id="consent-title">Compartir este año</h2>
-      <p>El enlace incluirá totales, países y récords agregados. No incluirá rutas exactas, coordenadas ni nombres de actividades.</p>
+      <p>El enlace incluirá totales, países, récords agregados y tus hábitos por día, mes y franja de seis horas. No incluirá rutas exactas, coordenadas, horas exactas ni nombres de actividades.</p>
       <div class="consent-actions">
         <button class="consent-cancel" value="cancel">Cancelar</button>
         <button class="consent-confirm" id="consent-confirm" value="share">Continuar</button>

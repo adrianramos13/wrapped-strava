@@ -1,5 +1,5 @@
 (() => {
-  const {getCurrentYear, parseActivitiesCsv, normalizeActivities, summarizeYear} = window.WrappedAnalytics;
+  const {getCurrentYear, parseActivitiesCsv, normalizeActivities, summarizeYear, TIME_OF_DAY} = window.WrappedAnalytics;
   const deck = document.getElementById('deck');
   const chapters = [...document.querySelectorAll('.chapter')];
   const yearSelect = document.getElementById('year-select');
@@ -29,6 +29,11 @@
   const formatKm = (meters) => formatNumber(meters / 1000, meters >= 10000 ? 0 : 1);
   const formatHours = (seconds) => formatNumber(seconds / 3600, seconds >= 36000 ? 0 : 1);
   const formatDate = (date) => new Intl.DateTimeFormat('es-ES', {day: 'numeric', month: 'short'}).format(date);
+  const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  const WEEKDAY_INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const TIME_OF_DAY_LABELS = {night: 'De madrugada', morning: 'Por la mañana', afternoon: 'Por la tarde', evening: 'Por la noche'};
+  const monthName = (index) => new Intl.DateTimeFormat('es-ES', {month: 'long'}).format(new Date(2026, index, 1));
+  const localDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
 
   function showToast(message) {
@@ -224,11 +229,60 @@
     document.getElementById('story-sports').textContent = count;
   }
 
+  function renderRhythm(summary) {
+    const habits = hasImported ? summary.habits : null;
+    const bars = document.getElementById('weekday-bars');
+    const facts = document.getElementById('rhythm-facts');
+    document.getElementById('streak-days').textContent = habits ? formatNumber(habits.longestStreakDays) : '—';
+    document.getElementById('rhythm-bottom').textContent = habits ? `${formatNumber(habits.activeDays)} DÍAS ACTIVOS` : '—';
+    if (!habits) {
+      document.getElementById('active-days').textContent = hasImported ? 'Este enlace no incluye hábitos.' : 'Importa tu export para ver tu ritmo.';
+      bars.replaceChildren();
+      bars.setAttribute('aria-label', 'Actividades por día de la semana: sin datos');
+      facts.replaceChildren();
+      return;
+    }
+    const total = habits.byWeekday.reduce((sum, count) => sum + count, 0);
+    const percent = (count) => `${formatNumber(total ? count / total * 100 : 0)} %`;
+    document.getElementById('active-days').textContent = `${formatNumber(habits.activeDays)} días con al menos una actividad.`;
+    const peak = Math.max(...habits.byWeekday, 1);
+    bars.innerHTML = habits.byWeekday.map((count, index) => `<div class="weekday-bar${index === habits.favoriteWeekday ? ' is-top' : ''}"><i style="--bar:${count / peak * 100}%"></i><span>${WEEKDAY_INITIALS[index]}</span></div>`).join('');
+    bars.setAttribute('aria-label', `Actividades por día de la semana: ${habits.byWeekday.map((count, index) => `${WEEKDAYS[index]} ${count}`).join(', ')}`);
+    const band = habits.favoriteTimeOfDay;
+    const rows = [
+      ['Franja favorita', band ? `${TIME_OF_DAY_LABELS[band]} · ${percent(habits.byTimeOfDay[band])}` : '—'],
+      ['Día favorito', habits.favoriteWeekday == null ? '—' : `${WEEKDAYS[habits.favoriteWeekday]} · ${percent(habits.byWeekday[habits.favoriteWeekday])}`],
+      ['Mes más activo', habits.busiestMonth == null ? '—' : `${monthName(habits.busiestMonth)} · ${habits.byMonth[habits.busiestMonth]} actividades`],
+    ];
+    facts.innerHTML = rows.map(([label, value]) => `<li><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></li>`).join('');
+  }
+
+  function renderBodyExtras(summary) {
+    const set = (id, value) => { document.getElementById(id).textContent = value; };
+    const missing = hasImported ? 'Sin datos en el export' : 'Importa tu export';
+    const hardest = summary.records?.hardestEffort;
+    const hardestValue = sharedWrapped ? summary.records?.hardestRelativeEffort : hardest?.relativeEffort;
+    const week = summary.busiestWeek;
+    set('total-calories', hasImported && summary.calorieActivityCount ? `${formatNumber(summary.totalCalories)} kcal` : '—');
+    set('calories-note', hasImported && summary.calorieActivityCount ? `de ${summary.calorieActivityCount} actividades` : missing);
+    set('total-steps', hasImported && summary.stepActivityCount ? formatNumber(summary.totalSteps) : '—');
+    set('steps-note', hasImported && summary.stepActivityCount ? `de ${summary.stepActivityCount} actividades` : missing);
+    set('hardest-effort', hasImported && hardestValue != null ? formatNumber(hardestValue) : '—');
+    set('hardest-effort-note', hasImported && hardestValue != null
+      ? sharedWrapped ? 'esfuerzo relativo' : `${hardest.name || 'Actividad'} · ${formatDate(hardest.date)}` : missing);
+    set('busiest-week', hasImported && week ? `${formatDate(week.start)}` : '—');
+    set('busiest-week-note', hasImported && week ? `semana con ${formatNumber(week.relativeEffort)} de esfuerzo` : missing);
+  }
+
   // Strava's activities.csv has no country or coordinates, so the chapter would only show an empty map.
   function togglePlacesChapter(hidden) {
     const index = chapters.findIndex((chapter) => chapter.id === 'lugares');
     chapters[index].hidden = hidden;
     document.querySelector(`.chapter-nav button[data-index="${index}"]`)?.toggleAttribute('hidden', hidden);
+    chapters.filter((chapter) => !chapter.hidden && chapter.id !== 'portada').forEach((chapter, position) => {
+      const eyebrow = chapter.querySelector('.eyebrow');
+      eyebrow.textContent = eyebrow.textContent.replace(/^\d+/, String(position + 1).padStart(2, '0'));
+    });
   }
 
   function selectedSummary(year) {
@@ -265,6 +319,8 @@
     document.getElementById('hr-coverage').textContent = hasImported
       ? `${withHr} actividades con pulso` : '—';
     renderRecords(summary);
+    renderRhythm(summary);
+    renderBodyExtras(summary);
     const sports = Object.values(summary.bySport).filter((sport) => sport.activityCount > 0);
     renderStory(summary, sports);
     document.getElementById('records-year').textContent = String(year);
@@ -481,7 +537,16 @@
       maxHeartRate: summary.maxHeartRate,
       heartRateActivityCount: summary.heartRateActivityCount,
       countries: summary.countries,
+      habits: summary.habits ?? null,
+      totalCalories: summary.totalCalories,
+      calorieActivityCount: summary.calorieActivityCount,
+      totalSteps: summary.totalSteps,
+      stepActivityCount: summary.stepActivityCount,
+      busiestWeek: summary.busiestWeek
+        ? {start: localDay(summary.busiestWeek.start), relativeEffort: summary.busiestWeek.relativeEffort}
+        : null,
       records: {
+        hardestRelativeEffort: summary.records.hardestEffort?.relativeEffort ?? summary.records.hardestRelativeEffort ?? null,
         longestDistanceMeters: summary.records.longestDistance?.distanceMeters ?? null,
         highestElevationMeters: summary.records.highestElevation?.elevationMeters ?? null,
         fastestRunPaceSecondsPerKm: summary.records.fastestRun
@@ -493,6 +558,35 @@
     let binary = '';
     bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  const countOrNull = (value) => (Number.isFinite(value) && value >= 0 ? value : null);
+  const countsOf = (values, length) => (Array.isArray(values) && values.length === length && values.every((value) => countOrNull(value) != null) ? values : null);
+  const indexBelow = (value, length) => (Number.isInteger(value) && value >= 0 && value < length ? value : null);
+
+  // Shared links are untrusted input: keep only well-formed aggregates, drop anything else.
+  function readSharedHabits(habits) {
+    if (!habits || typeof habits !== 'object') return null;
+    const byWeekday = countsOf(habits.byWeekday, 7);
+    const byMonth = countsOf(habits.byMonth, 12);
+    const byTimeOfDay = countsOf(TIME_OF_DAY.map((band) => habits.byTimeOfDay?.[band]), TIME_OF_DAY.length);
+    if (!byWeekday || !byMonth || !byTimeOfDay) return null;
+    return {
+      byWeekday,
+      byMonth,
+      byTimeOfDay: Object.fromEntries(TIME_OF_DAY.map((band, index) => [band, byTimeOfDay[index]])),
+      favoriteWeekday: indexBelow(habits.favoriteWeekday, 7),
+      busiestMonth: indexBelow(habits.busiestMonth, 12),
+      favoriteTimeOfDay: TIME_OF_DAY.includes(habits.favoriteTimeOfDay) ? habits.favoriteTimeOfDay : null,
+      activeDays: countOrNull(habits.activeDays) ?? 0,
+      longestStreakDays: countOrNull(habits.longestStreakDays) ?? 0,
+    };
+  }
+
+  function readSharedWeek(week) {
+    const match = typeof week?.start === 'string' && week.start.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match || countOrNull(week.relativeEffort) == null) return null;
+    return {start: new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])), relativeEffort: week.relativeEffort};
   }
 
   function readSharePayload() {
@@ -520,7 +614,13 @@
           heartRateActivityCount: Number.isFinite(payload.heartRateActivityCount) ? payload.heartRateActivityCount : 0,
           countries: Array.isArray(payload.countries) ? payload.countries : [],
           mapPoints: [],
-          records: payload.records,
+          records: {...payload.records, hardestRelativeEffort: countOrNull(payload.records.hardestRelativeEffort)},
+          habits: readSharedHabits(payload.habits),
+          totalCalories: countOrNull(payload.totalCalories) ?? 0,
+          calorieActivityCount: countOrNull(payload.calorieActivityCount) ?? 0,
+          totalSteps: countOrNull(payload.totalSteps) ?? 0,
+          stepActivityCount: countOrNull(payload.stepActivityCount) ?? 0,
+          busiestWeek: readSharedWeek(payload.busiestWeek),
           hasPreviousYear: Object.values(payload.bySport).some((sport) => sport.previousDistanceKm != null),
         },
       };

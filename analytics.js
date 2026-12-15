@@ -298,7 +298,7 @@
     };
   }
 
-  const api = {getCurrentYear, parseActivitiesCsv, normalizeActivities, summarizeYear, SPORT_NAMES};
+  const api = {getCurrentYear, parseActivitiesCsv, normalizeActivities, summarizeYear, SPORT_NAMES, TIME_OF_DAY};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.WrappedAnalytics = api;
 })();

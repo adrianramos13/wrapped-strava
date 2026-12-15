@@ -12,7 +12,7 @@ Wrapped anual de entrenamientos, en una página estática y optimizada para móv
 
 ## Privacidad y cobertura
 
-El export se procesa en el navegador y no se sube ni se guarda. El enlace compartido contiene totales, comparación por deporte, países y récords agregados; no contiene nombres de actividades ni coordenadas exactas. Cualquiera que reciba ese enlace podrá ver esos agregados.
+El export se procesa en el navegador y no se sube ni se guarda. El enlace compartido contiene totales, comparación por deporte, países, récords agregados y hábitos (actividades por día de la semana, mes y franja de seis horas, racha y días activos); no contiene nombres de actividades, horas exactas ni coordenadas. Cualquiera que reciba ese enlace podrá ver esos agregados.
 
 El acceso por Wi-Fi solo funciona mientras el ordenador que sirve la página está encendido y ambos teléfonos están en esa red. GitHub Pages proporciona una URL HTTPS compartible desde cualquier red; el repositorio no incluye el export ni el resumen.
 
