@@ -36,7 +36,7 @@ test('reads Spanish Strava headers and localized activity dates', () => {
   const activities = normalizeActivities(rows);
   assert.equal(activities.length, 3);
   assert.equal(activities[2].date.getMonth(), 11);
-  assert.equal(activities[2].date.getHours(), 19);
+  assert.equal(activities[2].date.getUTCHours(), 19);
   assert.equal(activities[0].date.getFullYear(), 2026);
   assert.equal(activities[0].date.getMonth(), 10);
   assert.equal(activities[0].sport, 'run');
@@ -83,4 +83,75 @@ test('does not infer countries or heart-rate values when the export omits them',
   assert.deepEqual(result.mapPoints, []);
   assert.equal(result.averageHeartRate, null);
   assert.equal(result.maxHeartRate, null);
+});
+test('reads Strava CSV dates as UTC in both Spanish and English exports', () => {
+  const [spanish, english] = normalizeActivities(parseActivitiesCsv([
+    'Activity Date,Activity Type',
+    '"8 mar 2026, 18:46:57",Run',
+    '"Mar 8, 2026, 6:46:57 PM",Run',
+  ].join('\n')));
+  assert.equal(spanish.date.toISOString(), '2026-03-08T18:46:57.000Z');
+  assert.equal(english.date.toISOString(), '2026-03-08T18:46:57.000Z');
+});
+
+test('maps the real Spanish export columns for elevation, gym sports, calories, effort and steps', () => {
+  const activities = normalizeActivities(parseActivitiesCsv([
+    'Fecha de la actividad,Tipo de actividad,Desnivel positivo,Calorías,Esfuerzo Relativo,Total de pasos',
+    '"2 mar 2026, 10:00:00",Carrera,85.5,640,52,9800',
+    '"3 mar 2026, 10:00:00",Entrenamiento con pesas,,310,,',
+    '"4 mar 2026, 10:00:00",Entrenamiento,,,,',
+    '"5 mar 2026, 10:00:00",Snowboard,,,,',
+  ].join('\n')));
+
+  assert.deepEqual(activities.map(({sport}) => sport), ['run', 'weighttraining', 'workout', 'snowboard']);
+  const result = summarizeYear(activities, 2026);
+  assert.equal(result.totalElevationMeters, 85.5);
+  assert.equal(result.totalCalories, 950);
+  assert.equal(result.calorieActivityCount, 2);
+  assert.equal(result.totalSteps, 9800);
+  assert.equal(result.stepActivityCount, 1);
+});
+
+test('summarizes training habits: weekday, month, time of day and longest streak', () => {
+  const activities = normalizeActivities([
+    // Mon 2 Mar, Tue 3 Mar, Wed 4 Mar (streak of 3), then Mon 9 Mar and Sat 4 Apr
+    {start_date_local: '2026-03-02T07:00:00', type: 'Run'},
+    {start_date_local: '2026-03-02T19:00:00', type: 'Run'},
+    {start_date_local: '2026-03-03T07:30:00', type: 'Run'},
+    {start_date_local: '2026-03-04T08:00:00', type: 'Run'},
+    {start_date_local: '2026-03-09T23:00:00', type: 'Run'},
+    {start_date_local: '2026-04-04T13:00:00', type: 'Run'},
+  ]);
+
+  const {habits} = summarizeYear(activities, 2026);
+  assert.deepEqual(habits.byWeekday, [3, 1, 1, 0, 0, 1, 0]);
+  assert.equal(habits.favoriteWeekday, 0);
+  assert.equal(habits.byMonth[2], 5);
+  assert.equal(habits.busiestMonth, 2);
+  assert.deepEqual(habits.byTimeOfDay, {night: 0, morning: 3, afternoon: 1, evening: 2});
+  assert.equal(habits.favoriteTimeOfDay, 'morning');
+  assert.equal(habits.activeDays, 5);
+  assert.equal(habits.longestStreakDays, 3);
+});
+
+test('returns empty habits and no effort records for a year without activities', () => {
+  const result = summarizeYear([], 2026);
+  assert.equal(result.habits.favoriteWeekday, null);
+  assert.equal(result.habits.favoriteTimeOfDay, null);
+  assert.equal(result.habits.longestStreakDays, 0);
+  assert.equal(result.records.hardestEffort, null);
+  assert.equal(result.busiestWeek, null);
+});
+
+test('finds the hardest activity and the week with the most relative effort', () => {
+  const activities = normalizeActivities([
+    {id: 'a', start_date_local: '2026-05-04T08:00:00', type: 'Run', suffer_score: 90},
+    {id: 'b', start_date_local: '2026-05-11T08:00:00', type: 'Run', suffer_score: 60},
+    {id: 'c', start_date_local: '2026-05-17T08:00:00', type: 'Run', suffer_score: 50},
+  ]);
+
+  const result = summarizeYear(activities, 2026);
+  assert.equal(result.records.hardestEffort.id, 'a');
+  assert.equal(result.busiestWeek.relativeEffort, 110);
+  assert.equal(result.busiestWeek.start.getDate(), 11);
 });

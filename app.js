@@ -224,6 +224,13 @@
     document.getElementById('story-sports').textContent = count;
   }
 
+  // Strava's activities.csv has no country or coordinates, so the chapter would only show an empty map.
+  function togglePlacesChapter(hidden) {
+    const index = chapters.findIndex((chapter) => chapter.id === 'lugares');
+    chapters[index].hidden = hidden;
+    document.querySelector(`.chapter-nav button[data-index="${index}"]`)?.toggleAttribute('hidden', hidden);
+  }
+
   function selectedSummary(year) {
     return sharedWrapped ? sharedWrapped.summary : summarizeYear(activities, year);
   }
@@ -246,6 +253,7 @@
     document.getElementById('total-km').textContent = `${display(formatKm(summary.totalDistanceMeters))} km`;
     renderSportList(summary);
     renderCountries(summary);
+    togglePlacesChapter(hasImported && !summary.countries.length && !summary.mapPoints.length);
     renderElevation(summary, yearActivities);
 
     const withHr = summary.heartRateActivityCount;
@@ -591,8 +599,10 @@
   deck.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
-    const next = Math.max(0, Math.min(chapters.length - 1, activeChapter + (event.key === 'ArrowDown' ? 1 : -1)));
-    chapters[next].scrollIntoView({behavior: 'smooth'});
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    let next = activeChapter + step;
+    while (chapters[next]?.hidden) next += step;
+    chapters[next]?.scrollIntoView({behavior: 'smooth'});
   });
   const observer = new IntersectionObserver((entries) => {
     const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
